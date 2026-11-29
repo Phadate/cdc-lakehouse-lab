@@ -16,8 +16,8 @@ resource "azurerm_resource_group" "lab" {
 
 module "storage" {
   source              = "./modules/storage"
-  resource_group_name = azurerm_resource_group.lakehouse.name
-  location            = azurerm_resource_group.lakehouse.location
+  resource_group_name = azurerm_resource_group.lab.name
+  location            = azurerm_resource_group.lab.location
   name_seed           = "${var.subscription_id}-${var.resource_group_name}"
   name_salt           = var.storage_name_salt
   tags                = local.common_tags

@@ -31,7 +31,7 @@ variable "name_salt" {
 variable "containers" {
   type        = list(string)
   description = "ADLS containers (file systems) to create"
-  default     = ["bronze", "silver", "gold", "checkpoints"]
+  default     = ["staging","bronze", "silver", "gold", "checkpoints"]
 }
 
 variable "blob_data_contributor_principal_ids" {
