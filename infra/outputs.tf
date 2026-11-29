@@ -14,3 +14,10 @@ output "abfss_urls" {
   value = module.storage.abfss_urls
 }
 
+output "vnet_id" {
+  value = module.network.vnet_id
+}
+
+output "vm_subnet_id" {
+  value = module.network.vm_subnet_id
+}

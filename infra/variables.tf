@@ -42,8 +42,3 @@ variable "workspace_suffix" {
   type        = string
 }
 
-variable "storage_name_salt" {
-  type        = string
-  description = "Bump to get a new storage account name (e.g. on name collision)."
-  default     = "v1"
-}
