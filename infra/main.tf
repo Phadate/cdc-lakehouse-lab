@@ -1,4 +1,4 @@
-resource "azurerm_resource_group" "lakehouse" {
+resource "azurerm_resource_group" "lab" {
   name     = var.resource_group_name
   location = var.location
 
@@ -16,7 +16,7 @@ resource "azurerm_resource_group" "lakehouse" {
 
 module "storage" {
   source              = "./modules/storage"
-  resource_group_name = azurerm_resource_group.lakehouse.name
-  location            = azurerm_resource_group.lakehouse.location
+  resource_group_name = azurerm_resource_group.lab.name
+  location            = azurerm_resource_group.lab.location
   tags                = local.common_tags
 }
