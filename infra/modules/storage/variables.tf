@@ -17,17 +17,6 @@ variable "name_prefix" {
   }
 }
 
-variable "name_seed" {
-  type        = string
-  description = "Stable value hashed into the name (e.g. subscription ID + RG name). Same seed gives the same name."
-}
-
-variable "name_salt" {
-  type        = string
-  description = "Change this (e.g. v1 to v2) to force a new storage account name, for example after a name collision."
-  default     = "v1"
-}
-
 variable "containers" {
   type        = list(string)
   description = "ADLS containers (file systems) to create"
