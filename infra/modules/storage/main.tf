@@ -4,16 +4,21 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 5.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 }
 
-locals {
-  name_hash    = substr(md5("${var.name_seed}-${var.name_salt}"), 0, 8)
-  account_name = "${var.name_prefix}${local.name_hash}" # max 24 chars
+resource "random_string" "suffix" {
+  length  = 6
+  upper   = false
+  special = false
 }
 
 resource "azurerm_storage_account" "this" {
-  name                     = local.account_name
+  name                     = "${var.name_prefix}${random_string.suffix.result}" # max 24 chars
   resource_group_name      = var.resource_group_name
   location                 = var.location
   account_tier             = "Standard"
