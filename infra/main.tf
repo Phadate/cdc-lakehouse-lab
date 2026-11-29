@@ -1,4 +1,4 @@
-resource "azurerm_resource_group" "lakehouse" {
+resource "azurerm_resource_group" "lab" {
   name     = var.resource_group_name
   location = var.location
 
