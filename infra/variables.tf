@@ -40,10 +40,5 @@ variable "ssh_public_key_path" {
 variable "workspace_suffix" {
   description = "Short unique lowercase suffix for globally/regionally unique naming"
   type        = string
-}
-
-variable "storage_name_salt" {
-  type        = string
-  description = "Bump to get a new storage account name (e.g. on name collision)."
   default     = "v1"
 }

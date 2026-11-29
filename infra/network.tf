@@ -1,6 +1,6 @@
 resource "azurerm_virtual_network" "lab" {
   name                = "vnet-cdc-lab"
-  address_space       = ["10.20.1.0/16"]
+  address_space       = ["10.20.0.0/16"]
   location            = azurerm_resource_group.lab.location
   resource_group_name = azurerm_resource_group.lab.name
 }
@@ -9,7 +9,7 @@ resource "azurerm_subnet" "vm" {
   name                 = "snet-vm"
   resource_group_name  = azurerm_resource_group.lab.name
   virtual_network_name = azurerm_virtual_network.lab.name
-  address_prefixes     = ["10.20.1.0/24"]
+  address_prefixes     = ["10.20.0.0/24"]
 }
 
 resource "azurerm_network_security_group" "vm" {
