@@ -1,0 +1,15 @@
+resource "azurerm_resource_group" "lakehouse" {
+  name     = var.resource_group_name
+  location = var.location
+
+  tags = {
+    project     = "cdc-lakehouse-lab"
+    managed-by  = "terraform"
+    last-active = timestamp() # starts the 20-minute idle clock at deploy time
+  }
+
+  lifecycle {
+    # touch-active.sh updates this tag, so Terraform must not reset it
+    ignore_changes = [tags["last-active"]]
+  }
+}
