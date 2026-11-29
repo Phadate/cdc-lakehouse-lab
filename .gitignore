@@ -1,6 +1,25 @@
-.terraform/
+# Terraform
+**/.terraform/*
 *.tfstate
 *.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variables (keep the example)
 *.tfvars
 *.tfvars.json
+!example.tfvars
+
+# Local secrets and keys
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
