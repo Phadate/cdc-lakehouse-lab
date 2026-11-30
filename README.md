@@ -8,6 +8,8 @@ An Azure lab environment for exploring change data capture (CDC) and lakehouse-s
 - Azure Virtual Network and subnet for a Linux lab VM
 - Network security group restricted to a configured `/32` SSH source
 - Ubuntu 24.04 VM for Docker-based database and streaming services
+- VM cloud-init bootstraps Docker Compose; GitHub deployment updates it through `scripts/vm-deploy.sh`
+- Docker Compose stack with PostgreSQL, Kafka, and Debezium Kafka Connect
 - Azure Data Lake Storage Gen2 account with private `staging`, `bronze`, `silver`, `gold`, and `checkpoints` containers
 - Premium Azure Databricks workspace
 - Remote Terraform state in a separate Azure storage account
@@ -44,7 +46,7 @@ Key defaults:
 | Managed Databricks resource group | `rg-dbw-managed-cdc-lab-v1` |
 | Storage account prefix | `stcdclake` plus a deterministic 6-character suffix |
 
-The SSH public key is read from `~/.ssh/id_ed25519.pub` by default. Password authentication is disabled on the VM.
+The SSH public key is read from `~/.ssh/id_ed25519.pub` by default. Password authentication is disabled on the VM. Cloud-init performs the initial Docker setup; the deployment workflow runs `scripts/vm-deploy.sh` over Azure VM Run Command to check out the deployment commit, update the containers, wait for Kafka Connect, and register or update the CDC connector.
 
 ## Terraform state
 
@@ -95,11 +97,11 @@ bash scripts/touch-active.sh
 
 The teardown script always refuses to operate on `CDC_Lakehouse_Lab`, and it destroys only disposable lab infrastructure; remote Terraform state remains intact.
 
-## Upcoming workload phases
+## Workload status
 
-The repository is being developed toward Docker Compose services containing a source database, Debezium or Kafka Connect, Kafka, and supporting administration tools. The planned lakehouse phase will use the ADLS Gen2 containers and Azure Databricks for bronze, silver, and gold transformations.
+The current Docker Compose workload is in `docker/`: PostgreSQL with logical replication enabled, Kafka in KRaft mode, and Debezium Kafka Connect. The database initialization creates a sample `customers` table, while `docker/scripts/register-connector.sh` configures the PostgreSQL CDC connector.
 
-Docker Compose, database schemas, Kafka configuration, and Databricks notebooks are not yet present, so the lab infrastructure is provisioned before those workload components.
+The ADLS Gen2 account and Azure Databricks workspace are provisioned, but lakehouse ingestion, Databricks notebooks, and bronze/silver/gold transformations remain future work.
 
 ## Development checks
 
