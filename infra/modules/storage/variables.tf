@@ -8,13 +8,19 @@ variable "location" {
 
 variable "name_prefix" {
   type        = string
-  description = "Lowercase letters/numbers only, max 16 chars. An 8-char hash is appended."
+  description = "Lowercase letters/numbers only, max 16 chars. A fixed 6-character hash is appended."
   default     = "stcdclake"
 
   validation {
     condition     = can(regex("^[a-z0-9]{3,16}$", var.name_prefix))
     error_message = "name_prefix must be 3-16 lowercase letters/numbers."
   }
+}
+
+variable "seed" {
+  type        = string
+  description = "Fixed seed used to derive the deterministic storage account suffix"
+  default     = "cdc-lakehouse-lab-v1"
 }
 
 variable "containers" {

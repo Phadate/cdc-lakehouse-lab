@@ -21,7 +21,7 @@ terraform init
 Re-run `terraform init` after changing `backend.tf`, including when switching workspaces or migrating state:
 
 ```bash
-tf init -reconfigure
+terraform init -reconfigure
 ```
 
 > Use `terraform init -reconfigure` instead of `terraform init -migrate-state` unless state migration is intentionally being performed.
@@ -34,6 +34,14 @@ tf init -reconfigure
 - Use `terraform workspace` or an equivalent environment-specific key/namespace when separate environment state is required.
 - Add lock, encryption, and restricted access controls to the remote backend.
 - Do not edit the state file directly. Use Terraform commands or `terraform state` subcommands when an explicit state operation is necessary.
+
+## Protecting the state storage
+
+The backend storage resource group `CDC_Lakehouse_Lab` is created outside this Terraform configuration and must not be included in lab teardown. Add an Azure `CanNotDelete` resource lock to the resource group or `sttfstatecdcdev001` storage account as an additional safeguard against accidental deletion.
+
+The identity used for Terraform operations needs `Storage Blob Data Contributor` on the state storage account to read and write state through Azure AD authentication.
+
+If Terraform is extended to create storage role assignments with `azurerm_role_assignment`, the deploying identity additionally needs `Role Based Access Control Administrator` or `User Access Administrator` at the role-assignment scope. Contributor alone cannot grant that role.
 
 ## State recovery
 
