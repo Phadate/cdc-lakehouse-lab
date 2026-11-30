@@ -33,8 +33,8 @@ module "compute" {
   resource_group_name = azurerm_resource_group.lab.name
   location            = azurerm_resource_group.lab.location
 
-  subnet_id           = module.network.vm_subnet_id
-  subnet_prefix       = module.network.vm_subnet_prefix
+  subnet_id           = module.network.subnet_id
+  subnet_prefix       = module.network.subnet_prefix
   vm_size             = var.vm_size
   admin_username      = var.admin_username
   ssh_public_key_path = var.ssh_public_key_path
