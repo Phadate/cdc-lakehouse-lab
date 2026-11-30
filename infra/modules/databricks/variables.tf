@@ -3,7 +3,7 @@ variable "resource_group_name" {
 }
 
 variable "location" {
-  type    = string
+  type = string
 }
 
 variable "workspace_suffix" {
