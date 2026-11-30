@@ -3,39 +3,63 @@ set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/cdc-lakehouse-lab}"
 DOCKER_DIR="$APP_DIR/docker"
-DEPLOY_REF="${1:-}"
+REPO_URL="${REPO_URL:-https://github.com/Phadate/cdc-lakehouse-lab.git}"
+DEPLOY_SHA="${1:-${DEPLOY_SHA:-}}"
+ENV_FILE="${ENV_FILE:-/opt/cdc-lab/.env}"
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "Run this script as root through Azure VM Run Command." >&2
   exit 1
 fi
 
-if [[ -z "$DEPLOY_REF" ]]; then
-  echo "Usage: vm-deploy.sh <git-commit-or-ref>" >&2
+if [[ -z "$DEPLOY_SHA" ]]; then
+  echo "Usage: vm-deploy.sh <commit-sha>" >&2
   exit 2
 fi
 
-cloud-init status --wait
+if [[ ! "$DEPLOY_SHA" =~ ^[[:xdigit:]]{40}$ ]]; then
+  echo "Deployment reference must be a full 40-character commit SHA." >&2
+  exit 2
+fi
+
+if command -v cloud-init >/dev/null 2>&1 && ! cloud-init status --wait; then
+  echo "cloud-init reported an error; checking whether Docker is usable." >&2
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+  echo "Docker is not installed; VM provisioning has not completed." >&2
+  exit 1
+fi
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "Environment file $ENV_FILE is missing." >&2
+  exit 1
+fi
 
 if [[ ! -d "$APP_DIR/.git" ]]; then
-  echo "Repository not found at $APP_DIR; cloud-init may still be initializing." >&2
-  exit 1
+  if [[ -e "$APP_DIR" ]] && [[ -n "$(find "$APP_DIR" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+    echo "$APP_DIR exists but is not a Git checkout; refusing to overwrite it." >&2
+    exit 1
+  fi
+  mkdir -p "$(dirname "$APP_DIR")"
+  git clone --quiet --no-checkout --depth 1 "$REPO_URL" "$APP_DIR"
 fi
 
-if [[ ! -f /opt/cdc-lab/.env ]]; then
-  echo "Environment file /opt/cdc-lab/.env is missing." >&2
-  exit 1
+if git -C "$APP_DIR" remote get-url origin >/dev/null 2>&1; then
+  git -C "$APP_DIR" remote set-url origin "$REPO_URL"
+else
+  git -C "$APP_DIR" remote add origin "$REPO_URL"
 fi
 
-git -C "$APP_DIR" fetch --quiet --depth 1 origin "$DEPLOY_REF"
-git -C "$APP_DIR" checkout --quiet --detach FETCH_HEAD
+git -C "$APP_DIR" fetch --quiet --depth 1 origin "$DEPLOY_SHA"
+git -C "$APP_DIR" checkout --quiet --force --detach FETCH_HEAD
 
 if [[ ! -f "$DOCKER_DIR/docker-compose.yml" ]]; then
   echo "Docker Compose configuration not found at $DOCKER_DIR." >&2
   exit 1
 fi
 
-ln -sfn /opt/cdc-lab/.env "$DOCKER_DIR/.env"
+ln -sfn "$ENV_FILE" "$DOCKER_DIR/.env"
 cd "$DOCKER_DIR"
 docker compose config --quiet
 docker compose pull
@@ -53,4 +77,4 @@ for ((attempt = 1; attempt <= 60; attempt++)); do
 done
 
 bash "$DOCKER_DIR/scripts/register-connector.sh"
-echo "DEPLOY_OK ref=$(git -C "$APP_DIR" rev-parse --short HEAD)"
+echo "DEPLOY_OK sha=$(git -C "$APP_DIR" rev-parse HEAD)"
