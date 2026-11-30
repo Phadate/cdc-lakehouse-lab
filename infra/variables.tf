@@ -40,5 +40,5 @@ variable "ssh_public_key_path" {
 variable "workspace_suffix" {
   description = "Short unique lowercase suffix for globally/regionally unique naming"
   type        = string
+  default     = "v1"
 }
-

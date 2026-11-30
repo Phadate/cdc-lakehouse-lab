@@ -13,6 +13,7 @@ locals {
     "Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action",
     "Microsoft.Network/virtualNetworks/subnets/unprepareNetworkPolicies/action",
   ]
+  subnet_service_endpoints = ["Microsoft.Storage"]
 }
 
 resource "azurerm_virtual_network" "this" {
@@ -29,7 +30,13 @@ resource "azurerm_subnet" "vm" {
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = [var.vm_subnet_prefix]
-  service_endpoints    = ["Microsoft.Storage"]
+
+  dynamic "service_endpoint" {
+    for_each = local.subnet_service_endpoints
+    content {
+      service = service_endpoint.value
+    }
+  }
 }
 
 resource "azurerm_network_security_group" "vm" {
@@ -76,7 +83,13 @@ resource "azurerm_subnet" "dbx_host" {
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = [var.databricks_host_prefix]
-  service_endpoints    = ["Microsoft.Storage"]
+
+  dynamic "service_endpoint" {
+    for_each = local.subnet_service_endpoints
+    content {
+      service = service_endpoint.value
+    }
+  }
 
   delegation {
     name = "databricks"
@@ -94,7 +107,13 @@ resource "azurerm_subnet" "dbx_container" {
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = [var.databricks_container_prefix]
-  service_endpoints    = ["Microsoft.Storage"]
+
+  dynamic "service_endpoint" {
+    for_each = local.subnet_service_endpoints
+    content {
+      service = service_endpoint.value
+    }
+  }
 
   delegation {
     name = "databricks"
