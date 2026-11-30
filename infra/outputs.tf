@@ -25,4 +25,11 @@ output "ssh_command" {
 output "databricks_workspace_url" {
   value = module.databricks.workspace_url
 }
+output "kafka_bootstrap_servers" {
+  value = module.compute.kafka_bootstrap_servers
+}
 
+output "postgres_password" {
+  value     = module.compute.postgres_password
+  sensitive = true
+}
