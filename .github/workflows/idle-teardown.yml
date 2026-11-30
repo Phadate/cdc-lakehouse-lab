@@ -10,18 +10,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: idle-teardown
+  group: terraform-lab-state
   cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
     env:
+      RG: rg-cdc-lakehouse-poland
+      IDLE_MINUTES: "20"
       ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_allowed_ssh_cidrs: ${{ vars.ALLOWED_SSH_CIDRS || '[]' }}
+      TF_VAR_ssh_public_keys: ${{ vars.SSH_PUBLIC_KEYS || '[]' }}
     steps:
       - uses: actions/checkout@v4
       - uses: azure/login@v2
@@ -30,4 +35,6 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8   # same as terraform-deploy.yml
       - run: bash scripts/teardown-if-idle.sh

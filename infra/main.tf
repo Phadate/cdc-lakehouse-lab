@@ -29,15 +29,17 @@ module "network" {
 }
 
 module "compute" {
-  source                    = "./modules/compute"
-  resource_group_name       = azurerm_resource_group.lab.name
-  location                  = azurerm_resource_group.lab.location
-  subnet_id                 = module.network.subnet_id
-  network_security_group_id = module.network.network_security_group_id
-  vm_size                   = var.vm_size
-  admin_username            = var.admin_username
-  ssh_public_key_path       = var.ssh_public_key_path
-  ssh_public_keys           = var.ssh_public_keys
+  source              = "./modules/compute"
+  resource_group_name = azurerm_resource_group.lab.name
+  location            = azurerm_resource_group.lab.location
+
+  subnet_id           = module.network.vm_subnet_id
+  subnet_prefix       = module.network.vm_subnet_prefix
+  vm_size             = var.vm_size
+  admin_username      = var.admin_username
+  ssh_public_key_path = var.ssh_public_key_path
+
+  tags = local.common_tags
 }
 
 module "databricks" {

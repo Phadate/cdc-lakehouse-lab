@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "infra/**"
+      - "docker/**"
   push:
     branches:
       - main
     paths:
       - "infra/**"
+      - "docker/**"
 
 permissions:
   contents: read
@@ -20,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.17.2"
+          terraform_version: "1.9.8"   # was 1.17.2; must match the other workflows
       - name: Check formatting
         run: terraform fmt -check -recursive
         working-directory: infra
@@ -30,3 +32,8 @@ jobs:
       - name: Validate
         run: terraform validate
         working-directory: infra
+      - name: Validate compose file
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+        working-directory: docker

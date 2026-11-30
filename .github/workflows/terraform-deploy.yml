@@ -10,6 +10,8 @@ on:
     branches: [main]
     paths:
       - 'infra/**'
+      - 'docker/**'
+      - 'scripts/vm-deploy.sh'
       - '.github/workflows/terraform-deploy.yml'
   workflow_dispatch:
 
@@ -30,13 +32,16 @@ env:
   ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
   ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-  TF_VAR_allowed_ssh_cidrs: ${{ vars.ALLOWED_SSH_CIDRS }}
-  TF_VAR_ssh_public_keys: ${{ vars.SSH_PUBLIC_KEYS }}
+  TF_VAR_allowed_ssh_cidrs: ${{ vars.ALLOWED_SSH_CIDRS || '[]' }}
+  TF_VAR_ssh_public_keys: ${{ vars.SSH_PUBLIC_KEYS || '[]' }}
+  RG: rg-cdc-lakehouse-poland
+  VM_NAME: vm-cdc-lab
 
 jobs:
   terraform:
     name: ${{ github.event_name == 'pull_request' && 'Terraform Plan (PR)' || 'Terraform Apply (Main)' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: infra
@@ -44,13 +49,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Configure SSH public key for Terraform
-        if: ${{ vars.VM_SSH_PUBLIC_KEY != '' }}
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ vars.VM_SSH_PUBLIC_KEY }}" > ~/.ssh/id_ed25519.pub
-          chmod 644 ~/.ssh/id_ed25519.pub
 
       - name: Azure Login (OIDC)
         uses: azure/login@v2
@@ -62,7 +60,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.9.8
+          terraform_version: 1.9.8   # use the same version in all three workflows
 
       - name: Terraform Format Check
         id: fmt
@@ -147,3 +145,30 @@ jobs:
         run: |
           chmod +x scripts/touch-active.sh
           ./scripts/touch-active.sh
+
+      - name: Deploy containers on the VM
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          ok=0
+          for attempt in 1 2 3 4 5 6; do
+            if out=$(az vm run-command invoke \
+                -g "$RG" -n "$VM_NAME" \
+                --command-id RunShellScript \
+                --scripts @scripts/vm-deploy.sh \
+                --parameters "$GITHUB_SHA" \
+                --query "value[0].message" -o tsv 2>&1); then
+              ok=1
+              break
+            fi
+            echo "Attempt $attempt failed (VM agent may still be starting): $out"
+            sleep 30
+          done
+          [ "$ok" = 1 ] || { echo "::error::run-command never succeeded"; exit 1; }
+          echo "$out"
+          echo "$out" | grep -q DEPLOY_OK || { echo "::error::VM deploy script did not report DEPLOY_OK"; exit 1; }
+
+      - name: Mark Lab Active (after container deploy)
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: ./scripts/touch-active.sh
