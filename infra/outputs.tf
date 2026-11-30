@@ -14,3 +14,15 @@ output "abfss_urls" {
   value = module.storage.abfss_urls
 }
 
+output "vm_public_ip" {
+  value = module.compute.public_ip
+}
+
+output "ssh_command" {
+  value = "ssh ${var.admin_username}@${module.compute.public_ip}"
+}
+
+output "databricks_workspace_url" {
+  value = module.databricks.workspace_url
+}
+
