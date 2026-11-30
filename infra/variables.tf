@@ -4,7 +4,7 @@ variable "subscription_id" {
 
 variable "location" {
   type    = string
-  default = "polandcentral"
+  default = "westeurope"
 }
 
 variable "resource_group_name" {
