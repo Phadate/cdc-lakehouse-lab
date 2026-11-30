@@ -7,6 +7,8 @@ REPO_URL="${REPO_URL:-https://github.com/Phadate/cdc-lakehouse-lab.git}"
 DEPLOY_SHA="${1:-${DEPLOY_SHA:-}}"
 ENV_FILE="${ENV_FILE:-/opt/cdc-lab/.env}"
 
+git config --global --add safe.directory "$APP_DIR"
+
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "Run this script as root through Azure VM Run Command." >&2
   exit 1
