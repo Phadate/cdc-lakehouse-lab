@@ -155,7 +155,7 @@ jobs:
             if out=$(az vm run-command invoke \
                 -g "$RG" -n "$VM_NAME" \
                 --command-id RunShellScript \
-                --scripts scripts/vm-deploy.sh \
+                --scripts "bash /opt/cdc-lakehouse-lab/scripts/vm-deploy.sh" \
                 --parameters "$GITHUB_SHA" \
                 --query "value[0].message" -o tsv 2>&1); then
               ok=1

@@ -5,12 +5,14 @@ on:
     paths:
       - "infra/**"
       - "docker/**"
+      - "scripts/**"
   push:
     branches:
       - main
     paths:
       - "infra/**"
       - "docker/**"
+      - "scripts/**"
 
 permissions:
   contents: read
@@ -37,3 +39,5 @@ jobs:
           cp .env.example .env
           docker compose config --quiet
         working-directory: docker
+      - name: Check shell scripts
+        run: bash -n scripts/*.sh docker/scripts/*.sh
