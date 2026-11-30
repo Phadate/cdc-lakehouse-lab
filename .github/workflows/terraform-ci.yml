@@ -1,0 +1,32 @@
+name: terraform-ci
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+        working-directory: infra
+      - name: Initialize without a backend
+        run: terraform init -backend=false -input=false
+        working-directory: infra
+      - name: Validate
+        run: terraform validate
+        working-directory: infra

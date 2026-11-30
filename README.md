@@ -1,88 +1,123 @@
 # CDC Lakehouse Lab
 
-A hands-on lab for exploring change data capture (CDC) pipelines and lakehouse-style analytics.
+An Azure lab environment for exploring change data capture (CDC) and lakehouse-style analytics. Terraform provisions the lab resources, GitHub Actions protects inactive deployments, and future phases will add containerized CDC services and Databricks-based analytics.
 
-## Overview
+## Current architecture
 
-This project demonstrates how database changes can be captured, moved, stored, and queried through a lakehouse architecture. Use it as a local learning environment for designing reliable data pipelines and experimenting with incremental data ingestion.
+- Azure resource group in `polandcentral`
+- Azure Virtual Network and subnet for a Linux lab VM
+- Network security group restricted to a configured `/32` SSH source
+- Ubuntu 24.04 VM for Docker-based database and streaming services
+- Azure Data Lake Storage Gen2 account with private `staging`, `bronze`, `silver`, `gold`, and `checkpoints` containers
+- Premium Azure Databricks workspace
+- Remote Terraform state in a separate Azure storage account
 
-## Prerequisites
+The Terraform configuration is under [infra/](../infra).
 
-- Git
-- Docker and Docker Compose
-- [Project-specific runtime or CLI tools](#setup)
+## Infrastructure
 
-## Setup
-
-1. Clone the repository:
-
-   ```bash
-   git clone <repository-url>
-   cd cdc-lakehouse-lab
-   ```
-
-2. Start the lab services:
-
-   ```bash
-   docker compose up -d
-   ```
-
-3. Follow the exercises below and verify that all services are healthy:
-
-   ```bash
-   docker compose ps
-   ```
-
-## Exercises
-
-1. Create a source table and insert sample records.
-2. Update and delete records to generate CDC events.
-3. Capture changes in the ingestion pipeline.
-4. Store the resulting events and table snapshots in the lakehouse.
-5. Query the current state and historical changes.
-
-## Project Structure
-
-```text
-.
-├── README.md
-├── docker-compose.yml
-└── ...
-```
-
-Adjust this section to match the repository's actual components.
-
-## Configuration
-
-Copy the sample environment file and update credentials or endpoints if needed:
+Deploy the infrastructure from the repository root:
 
 ```bash
-cp .env.example .env
+az login
+az account set --subscription "<subscription-id>"
+
+cd infra
+terraform init
+terraform plan -var "subscription_id=<subscription-id>"
+terraform apply -var "subscription_id=<subscription-id>"
 ```
 
-Do not commit secrets or credentials to source control.
+Alternatively, add `subscription_id` to a gitignored `*.tfvars` file.
 
-## Useful Commands
+Key defaults:
+
+| Setting | Default |
+|---|---|
+| Location | `polandcentral` |
+| Lab resource group | `rg-cdc-lakehouse-poland` |
+| Virtual network | `10.20.0.0/16` |
+| VM subnet | `10.20.0.0/24` |
+| VM | `vm-cdc-lab`, `Standard_B2ms`, Ubuntu 24.04 |
+| VM OS disk | 30 GB, `Standard_LRS` |
+| Databricks workspace | `dbw-cdc-lab-v1` |
+| Managed Databricks resource group | `rg-dbw-managed-cdc-lab-v1` |
+| Storage account prefix | `stcdclake` plus a deterministic 6-character suffix |
+
+The SSH public key is read from `~/.ssh/id_ed25519.pub` by default. Password authentication is disabled on the VM.
+
+## Terraform state
+
+Remote state is intentionally separate from disposable lab resources:
+
+| Item | Value |
+|---|---|
+| State resource group | `CDC_Lakehouse_Lab` |
+| State storage account | `sttfstatecdcdev001` |
+| Blob container | `tfstate` |
+| State key | `cdc-lakehouse-lab.terraform.tfstate` |
+| Authentication | Azure AD and Azure CLI |
+
+The state resource group is not managed or destroyed by this repository's Terraform. Add a `CanNotDelete` resource lock to protect it.
+
+See [docs/backend.md](/Users/Phadate/Documents/cdc-lakehouse-lab/docs/backend.md) and [docs/teardown.md](/Users/Phadate/Documents/cdc-lakehouse-lab/docs/teardown.md).
+
+## GitHub OIDC authentication
+
+[.github/workflows/idle-teardown.yml](/Users/Phadate/Documents/cdc-lakehouse-lab/.github/workflows/idle-teardown.yml) authenticates to Azure using GitHub OIDC through the `cdc_lake_house` app registration. It requires these GitHub Actions secrets:
+
+- `AZURE_CLIENT_ID`
+- `AZURE_TENANT_ID`
+- `AZURE_SUBSCRIPTION_ID`
+
+The GitHub identity needs subscription-level Contributor for lab resource operations and `Storage Blob Data Contributor` on the backend storage account. Role-assignment details and federated credential setup are documented in [docs/authentication.md](/Users/Phadate/Documents/cdc-lakehouse-lab/docs/authentication.md).
+
+## Inactive teardown lifecycle
+
+The lab resource group has a `last-active` UTC tag:
+
+- Terraform sets the tag when the resource group is created.
+- [scripts/touch-active.sh](/Users/Phadate/Documents/cdc-lakehouse-lab/scripts/touch-active.sh) refreshes it.
+- [.github/workflows/idle-teardown.yml](/Users/Phadate/Documents/cdc-lakehouse-lab/.github/workflows/idle-teardown.yml) checks activity every five minutes.
+- [scripts/teardown-if-idle.sh](/Users/Phadate/Documents/cdc-lakehouse-lab/scripts/teardown-if-idle.sh) runs `terraform destroy` once idle timeout is exceeded.
+
+The default timeout is 45 minutes. Override it for a run with:
 
 ```bash
-docker compose logs -f       # View service logs
-docker compose ps            # Check service status
-docker compose down          # Stop the lab
-docker compose down -v       # Stop the lab and remove volumes
+IDLE_TIMEOUT_MINUTES=60 bash scripts/teardown-if-idle.sh
 ```
+
+To keep the lab active:
+
+```bash
+bash scripts/touch-active.sh
+```
+
+The teardown script always refuses to operate on `CDC_Lakehouse_Lab`, and it destroys only disposable lab infrastructure; remote Terraform state remains intact.
+
+## Upcoming workload phases
+
+The repository is being developed toward Docker Compose services containing a source database, Debezium or Kafka Connect, Kafka, and supporting administration tools. The planned lakehouse phase will use the ADLS Gen2 containers and Azure Databricks for bronze, silver, and gold transformations.
+
+Docker Compose, database schemas, Kafka configuration, and Databricks notebooks are not yet present, so the lab infrastructure is provisioned before those workload components.
+
+## Development checks
+
+```bash
+cd infra
+terraform fmt -recursive
+terraform init -backend=false
+terraform validate
+
+cd ..
+bash -n scripts/*.sh
+```
+
+Pull requests and pushes to `main` that touch `infra/**` are checked by [terraform-ci.yml](/Users/Phadate/Documents/cdc-lakehouse-lab/.github/workflows/terraform-ci.yml).
 
 ## Cleanup
 
 ```bash
-docker compose down -v
+cd infra
+terraform destroy -var "subscription_id=<subscription-id>"
 ```
-
-## Troubleshooting
-
-- **A service is unavailable:** Check `docker compose ps` and inspect logs with `docker compose logs <service-name>`.
-- **Changes are not appearing:** Confirm that CDC is enabled for the source database and that the ingestion connector is running.
-- **Port conflicts:** Stop the conflicting process or update the published ports in `docker-compose.yml`.
-
-## License
-
-Add the project's license and copyright information here.
