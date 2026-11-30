@@ -56,7 +56,7 @@ GitHub Actions ───────────────► scripts/teardown
 | `IDLE_TIMEOUT_MINUTES` | Workflow `env` / script | `45` |
 | `IDLE_MINUTES` | Legacy script fallback | `45` |
 | Cron schedule | Workflow `on.schedule` | `*/5 * * * *` |
-| Location | `infra/variables.tf` | `polandcentral` |
+| Location | `infra/variables.tf` | `germanywestcentral` |
 
 ## Keeping the lab alive
 

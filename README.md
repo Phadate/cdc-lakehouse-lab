@@ -4,7 +4,7 @@ An Azure lab environment for exploring change data capture (CDC) and lakehouse-s
 
 ## Current architecture
 
-- Azure resource group in `polandcentral`
+- Azure resource group in `germanywestcentral`
 - Azure Virtual Network and subnet for a Linux lab VM
 - Network security group restricted to a configured `/32` SSH source
 - Ubuntu 24.04 VM for Docker-based database and streaming services
@@ -34,7 +34,7 @@ Key defaults:
 
 | Setting | Default |
 |---|---|
-| Location | `polandcentral` |
+| Location | `germanywestcentral` |
 | Lab resource group | `rg-cdc-lakehouse-poland` |
 | Virtual network | `10.20.0.0/16` |
 | VM subnet | `10.20.0.0/24` |
