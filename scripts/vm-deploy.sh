@@ -7,6 +7,7 @@ REPO_URL="${REPO_URL:-https://github.com/Phadate/cdc-lakehouse-lab.git}"
 DEPLOY_SHA="${1:-${DEPLOY_SHA:-}}"
 ENV_FILE="${ENV_FILE:-/opt/cdc-lab/.env}"
 
+export HOME="${HOME:-/root}"
 git config --global --add safe.directory "$APP_DIR"
 
 if [[ "$(id -u)" -ne 0 ]]; then
