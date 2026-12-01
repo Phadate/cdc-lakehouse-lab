@@ -1,6 +1,6 @@
 # Authentication and Permissions
 
-How the idle-teardown workflow signs in to Azure and what it is allowed to do. See [teardown.md](teardown.md) for what the workflow does.
+How the idle-teardown workflow signs in to Azure and what it is allowed to do. See [teardown.md](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/docs/teardown.md) for what the workflow does.
 
 ## Overview
 

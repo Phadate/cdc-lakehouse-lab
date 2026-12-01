@@ -10,7 +10,7 @@ The Terraform state is stored in a **separate** resource group and is never touc
 
 | | Resource group | Purpose | Managed by |
 |---|---|---|---|
-| Lab resources | `rg-cdc-lakehouse-poland` (Poland Central) | Lakehouse resources, torn down when idle | Terraform (`infra/main.tf`) |
+| Lab resources | `rg-cdc-lakehouse-poland` (Poland Central) | Lakehouse resources, torn down when idle | Terraform [`infra/main.tf`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/infra/main.tf) |
 | State storage | `CDC_Lakehouse_Lab` | Holds the Terraform state blob in `sttfstatecdcdev001` | Created manually, not in Terraform |
 
 ## How it works
@@ -31,7 +31,7 @@ GitHub Actions ───────────────► scripts/teardown
                                                   do nothing   terraform destroy
 ```
 
-1. **Activity signal:** The resource group carries a `last-active` tag holding a UTC timestamp. Terraform sets it when the RG is created, and `scripts/touch-active.sh` refreshes it.
+1. **Activity signal:** The resource group carries a `last-active` tag holding a UTC timestamp. Terraform sets it when the RG is created, and [`scripts/touch-active.sh`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/scripts/touch-active.sh) refreshes it.
 2. **Check:** `teardown-if-idle.sh` reads the tag and calculates minutes since that time.
 3. **Teardown:** If the idle time reaches `IDLE_TIMEOUT_MINUTES` (default 45), the script runs `terraform init` and `terraform destroy -auto-approve` in `infra/`. The legacy `IDLE_MINUTES` variable remains an optional fallback. Using Terraform rather than `az group delete` keeps the state file in sync with what actually exists.
 4. **After teardown:** The RG no longer exists, so later runs exit immediately with "nothing deployed or already torn down". There is no repeated destroy loop.
@@ -41,12 +41,12 @@ GitHub Actions ───────────────► scripts/teardown
 
 | Path | Role |
 |---|---|
-| `.github/workflows/idle-teardown.yml` | Scheduler: cron every 5 minutes, plus manual `workflow_dispatch` |
-| `scripts/teardown-if-idle.sh` | Idle check and destroy logic |
-| `scripts/touch-active.sh` | Refreshes the `last-active` tag to keep the lab alive |
-| `infra/main.tf` | Defines the resource group and its `last-active` tag |
-| `infra/providers.tf` | Provider config, including `prevent_deletion_if_contains_resources = false` |
-| `infra/backend.tf` | Points Terraform at the state storage in `CDC_Lakehouse_Lab` |
+| [`.github/workflows/idle-teardown.yml`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/.github/workflows/idle-teardown.yml) | Scheduler: cron every 5 minutes, plus manual `workflow_dispatch` |
+| [`scripts/teardown-if-idle.sh`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/scripts/teardown-if-idle.sh) | Idle check and destroy logic |
+| [`scripts/touch-active.sh`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/scripts/touch-active.sh) | Refreshes the `last-active` tag to keep the lab alive |
+| [`infra/main.tf`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/infra/main.tf) | Defines the resource group and its `last-active` tag |
+| [`infra/providers.tf`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/infra/providers.tf) | Provider config, including `prevent_deletion_if_contains_resources = false` |
+| [`infra/backend.tf`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/infra/backend.tf) | Points Terraform at the state storage in `CDC_Lakehouse_Lab` |
 
 ## Configuration
 
@@ -56,7 +56,7 @@ GitHub Actions ───────────────► scripts/teardown
 | `IDLE_TIMEOUT_MINUTES` | Workflow `env` / script | `45` |
 | `IDLE_MINUTES` | Legacy script fallback | `45` |
 | Cron schedule | Workflow `on.schedule` | `*/5 * * * *` |
-| Location | `infra/variables.tf` | `germanywestcentral` |
+| Location | [`infra/variables.tf`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/infra/variables.tf) | `germanywestcentral` |
 
 ## Keeping the lab alive
 
@@ -71,7 +71,7 @@ Call it at the end of pipelines or jobs, or run it manually while you're working
 ## Safety measures
 
 - **State RG guard:** The script exits with an error if `RG` is set to `CDC_Lakehouse_Lab`.
-- **Separate state storage:** Destroy only affects resources defined in `infra/`. The state storage account was created manually and is not in the Terraform config.
+- **Separate state storage:** Destroy only affects resources defined in [`infra/`](https://github.com/Phadate/cdc-lakehouse-lab/tree/main/infra). The state storage account was created manually and is not in the Terraform config.
 - **Recommended lock:** Put a `CanNotDelete` lock on the state storage account to protect against accidental deletion.
 - **Concurrency control:** The workflow uses a `concurrency` group so two checks never run a destroy at the same time.
 - **Tag drift ignored:** `ignore_changes = [tags["last-active"]]` stops Terraform from resetting the tag the scripts update.

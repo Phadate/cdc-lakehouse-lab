@@ -14,7 +14,7 @@ An Azure lab environment for exploring change data capture (CDC) and lakehouse-s
 - Premium Azure Databricks workspace
 - Remote Terraform state in a separate Azure storage account
 
-The Terraform configuration is under [infra/](../infra).
+The Terraform configuration is under [infra/](https://github.com/Phadate/cdc-lakehouse-lab/tree/main/infra).
 
 ## Infrastructure
 
@@ -46,7 +46,7 @@ Key defaults:
 | Managed Databricks resource group | `rg-dbw-managed-cdc-lab-v1` |
 | Storage account prefix | `stcdclake` plus a deterministic 6-character suffix |
 
-The SSH public key is read from `~/.ssh/id_ed25519.pub` by default. Password authentication is disabled on the VM. Cloud-init performs the initial Docker setup; the deployment workflow runs `scripts/vm-deploy.sh` over Azure VM Run Command to check out the deployment commit, update the containers, wait for Kafka Connect, and register or update the CDC connector.
+The SSH public key is read from `~/.ssh/id_ed25519.pub` by default. Password authentication is disabled on the VM. Cloud-init performs the initial Docker setup; the deployment workflow runs [`scripts/vm-deploy.sh`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/scripts/vm-deploy.sh) over Azure VM Run Command to check out the deployment commit, update the containers, wait for Kafka Connect, and register or update the CDC connector.
 
 ## Terraform state
 
@@ -62,7 +62,7 @@ Remote state is intentionally separate from disposable lab resources:
 
 The state resource group is not managed or destroyed by this repository's Terraform. Add a `CanNotDelete` resource lock to protect it.
 
-See [docs/backend.md](/Users/Phadate/Documents/cdc-lakehouse-lab/docs/backend.md) and [docs/teardown.md](/Users/Phadate/Documents/cdc-lakehouse-lab/docs/teardown.md).
+See [docs/backend.md](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/docs/backend.md), [docs/authentication.md](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/docs/authentication.md) and [docs/teardown.md](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/docs/teardown.md).
 
 ## GitHub OIDC authentication
 
@@ -72,16 +72,16 @@ See [docs/backend.md](/Users/Phadate/Documents/cdc-lakehouse-lab/docs/backend.md
 - `AZURE_TENANT_ID`
 - `AZURE_SUBSCRIPTION_ID`
 
-The GitHub identity needs subscription-level Contributor for lab resource operations and `Storage Blob Data Contributor` on the backend storage account. Role-assignment details and federated credential setup are documented in [docs/authentication.md](/Users/Phadate/Documents/cdc-lakehouse-lab/docs/authentication.md).
+The GitHub identity needs subscription-level Contributor for lab resource operations and `Storage Blob Data Contributor` on the backend storage account. Role-assignment details and federated credential setup are documented in [docs/authentication.md](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/docs/authentication.md).
 
 ## Inactive teardown lifecycle
 
 The lab resource group has a `last-active` UTC tag:
 
 - Terraform sets the tag when the resource group is created.
-- [scripts/touch-active.sh](/Users/Phadate/Documents/cdc-lakehouse-lab/scripts/touch-active.sh) refreshes it.
+- [scripts/touch-active.sh](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/scripts/touch-active.sh) refreshes it.
 - [.github/workflows/idle-teardown.yml](/Users/Phadate/Documents/cdc-lakehouse-lab/.github/workflows/idle-teardown.yml) checks activity every five minutes.
-- [scripts/teardown-if-idle.sh](/Users/Phadate/Documents/cdc-lakehouse-lab/scripts/teardown-if-idle.sh) runs `terraform destroy` once idle timeout is exceeded.
+- [scripts/teardown-if-idle.sh](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/scripts/teardown-if-idle.sh) runs `terraform destroy` once idle timeout is exceeded.
 
 The default timeout is 45 minutes. Override it for a run with:
 
