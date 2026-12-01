@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository uses Terraform to provision the lakehouse infrastructure. The `backend.tf` configuration determines where Terraform stores remote state, allowing infrastructure operations to be shared across machines and team members.
+This repository uses Terraform to provision the lakehouse infrastructure. The [`backend.tf`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/infra/backend.tf) configuration determines where Terraform stores remote state, allowing infrastructure operations to be shared across machines and team members.
 
 ## State file
 
@@ -18,7 +18,7 @@ The backend must be initialized before Terraform can plan or apply changes:
 terraform init
 ```
 
-Re-run `terraform init` after changing `backend.tf`, including when switching workspaces or migrating state:
+Re-run `terraform init` after changing [`backend.tf`](https://github.com/Phadate/cdc-lakehouse-lab/blob/main/infra/backend.tf), including when switching workspaces or migrating state:
 
 ```bash
 terraform init -reconfigure
