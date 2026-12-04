@@ -25,3 +25,5 @@ override.tf.json
 id_rsa*
 *.swp
 *.swo
+.venv/
+__pycache__/
