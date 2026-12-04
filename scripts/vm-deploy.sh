@@ -65,7 +65,8 @@ fi
 ln -sfn "$ENV_FILE" "$DOCKER_DIR/.env"
 cd "$DOCKER_DIR"
 docker compose config --quiet
-docker compose pull
+docker compose pull --ignore-buildable
+docker compose build
 docker compose up -d --wait --remove-orphans
 
 for ((attempt = 1; attempt <= 60; attempt++)); do

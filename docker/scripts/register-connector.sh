@@ -35,3 +35,5 @@ else
     -d "{\"name\":\"postgres-cdc\",\"config\":$config}"
 fi
 echo
+
+bash scripts/bootstrap-trades.sh

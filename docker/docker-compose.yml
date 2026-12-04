@@ -71,7 +71,9 @@ services:
       retries: 12
 
   connect:
-    image: ${CONNECT_IMAGE:-quay.io/debezium/connect:3.0}
+    image: ${CONNECT_IMAGE:-cdc-lab-connect:jdbc-10.8.2}
+    build:
+      context: ../lab/connect
     container_name: connect
     restart: unless-stopped
     depends_on:
